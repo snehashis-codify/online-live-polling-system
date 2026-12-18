@@ -5,20 +5,28 @@ import {
   clearAuthCookies,
   setAuthCookies,
 } from "../../common/util/auth-cookie.util.js";
+import type { RegisterInput } from "./dto/register.dto.js";
+import type { LoginInput } from "./dto/login.dto.js";
 
 const authService = new AuthService();
 class AuthController {
-  async register(req: Request, res: Response, next: NextFunction) {
+  async register(
+    req: Request<{}, {}, RegisterInput>,
+    res: Response,
+    next: NextFunction,
+  ) {
     try {
       const response = await authService.register(req.body);
-      res
-        .status(200)
-        .json({ message: "User registration successful", data: response });
+      ApiResponse.ok(res, response, "User registration successful");
     } catch (error) {
       next(error);
     }
   }
-  async login(req: Request, res: Response, next: NextFunction) {
+  async login(
+    req: Request<{}, {}, LoginInput>,
+    res: Response,
+    next: NextFunction,
+  ) {
     try {
       const { accessToken, refreshToken, ...user } = await authService.login(
         req.body,
@@ -48,6 +56,14 @@ class AuthController {
       await authService.logout((req as any).user.id);
       clearAuthCookies(res);
       ApiResponse.ok(res, null, "User logged out successfully");
+    } catch (error) {
+      next(error);
+    }
+  }
+  async getUserProfile(req: Request, res: Response, next: NextFunction) {
+    try {
+      const response = await authService.getUserProfile((req as any).user.id);
+      ApiResponse.ok(res, response, "User profile fetched successfully");
     } catch (error) {
       next(error);
     }

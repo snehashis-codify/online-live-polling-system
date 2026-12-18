@@ -46,7 +46,7 @@ const authenticate = async (req: Request, _: Response, next: NextFunction) => {
     if (!user) {
       throw ApiError.unAuthenticated("Unauthenticated");
     }
-    (req as any).user = {
+    req.user = {
       id: user.id,
       name: user.name,
       email: user.email,
