@@ -5,18 +5,20 @@ import db from "../../common/config/db.js";
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import JWTUtil from "../../common/util/jwt.util.js";
 import { usersTable } from "../../common/config/schema.js";
+import type { RegisterInput } from "./dto/register.dto.js";
+import type { LoginInput } from "./dto/login.dto.js";
 
 const jwtUtil = new JWTUtil();
 
 class AuthService {
-  async register(reqBody: any) {
+  async register(reqBody: RegisterInput) {
     const { name, email, password } = reqBody;
     const [isExistingEmail] = await db
       .select()
       .from(usersTable)
       .where(eq(usersTable.email, email));
     if (isExistingEmail) {
-      throw new Error("Email Id already exists");
+      throw ApiError.conflict("Email Id already exists");
     }
     const salt = randomBytes(32).toString("hex");
     const hashPassword = createHmac("sha256", salt)
@@ -27,26 +29,28 @@ class AuthService {
       .values({ name, email, password: hashPassword, salt })
       .returning({ userId: usersTable.id });
     if (!newUser) {
-      throw new Error("Error while registering user");
+      throw ApiError.internalServerError("Error while registering user");
     }
     return newUser;
   }
 
-  async login(reqBody: any) {
+  async login(reqBody: LoginInput) {
     const { email, password } = reqBody;
     const [user] = await db
       .select()
       .from(usersTable)
       .where(eq(usersTable.email, email));
+    // Same message for an unknown email and a wrong password, so the response
+    // doesn't reveal which emails have accounts
     if (!user) {
-      throw new Error("Invalid Email");
+      throw ApiError.unAuthenticated("Invalid email or password");
     }
     const salt = user.salt ?? randomBytes(32).toString("hex");
     const hashPassword = createHmac("sha256", salt)
       .update(password)
       .digest("hex");
     if (hashPassword !== user.password) {
-      throw new Error("Invalid password");
+      throw ApiError.unAuthenticated("Invalid email or password");
     }
     const accessToken = jwtUtil.generateAccessToken({
       userId: user.id,
@@ -108,6 +112,15 @@ class AuthService {
       .update(usersTable)
       .set({ refreshToken: null })
       .where(eq(usersTable.id, userId));
+  }
+
+  async getUserProfile(userId: string) {
+    const [response] = await db
+      .select({ name: usersTable.name, email: usersTable.email })
+      .from(usersTable)
+      .where(eq(usersTable.id, userId));
+    if (!response) throw ApiError.notFound("User not found");
+    return {  name: response.name, email: response.email  };
   }
 }
 

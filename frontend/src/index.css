@@ -1,0 +1,136 @@
+/* External font imports must come before Tailwind's import */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/inter";
+
+/* darkMode: 'class' */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Former tailwind.config.js theme.extend */
+@theme inline {
+  --font-sans: 'Inter Variable', sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-surface: var(--surface);
+  --color-glow: var(--glow);
+
+  --radius-card: 0.75rem; /* 12px */
+  --radius-button: 0.5rem; /* 8px */ --font-heading: var(--font-sans); --color-sidebar-ring: var(--sidebar-ring); --color-sidebar-border: var(--sidebar-border); --color-sidebar-accent-foreground: var(--sidebar-accent-foreground); --color-sidebar-accent: var(--sidebar-accent); --color-sidebar-primary-foreground: var(--sidebar-primary-foreground); --color-sidebar-primary: var(--sidebar-primary); --color-sidebar-foreground: var(--sidebar-foreground); --color-sidebar: var(--sidebar); --color-chart-5: var(--chart-5); --color-chart-4: var(--chart-4); --color-chart-3: var(--chart-3); --color-chart-2: var(--chart-2); --color-chart-1: var(--chart-1); --color-ring: var(--ring); --color-input: var(--input); --color-destructive: var(--destructive); --color-accent-foreground: var(--accent-foreground); --color-muted-foreground: var(--muted-foreground); --color-muted: var(--muted); --color-secondary-foreground: var(--secondary-foreground); --color-secondary: var(--secondary); --color-primary-foreground: var(--primary-foreground); --color-primary: var(--primary); --color-popover-foreground: var(--popover-foreground); --color-popover: var(--popover); --color-card-foreground: var(--card-foreground); --color-card: var(--card); --radius-sm: calc(var(--radius) * 0.6); --radius-md: calc(var(--radius) * 0.8); --radius-lg: var(--radius); --radius-xl: calc(var(--radius) * 1.4); --radius-2xl: calc(var(--radius) * 1.8); --radius-3xl: calc(var(--radius) * 2.2); --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+  }
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* Status Badges & Live Indicator */
+@utility badge-draft {
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300;
+}
+
+@utility badge-open {
+  @apply inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400;
+}
+
+@utility badge-closed {
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400;
+}
+
+@utility live-dot {
+  @apply relative flex h-2 w-2;
+}
+
+@utility live-dot-ping {
+  @apply animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75;
+}
+
+@utility live-dot-core {
+  @apply relative inline-flex rounded-full h-2 w-2 bg-emerald-500;
+}
+
+/* LivePoll palette (from the light auth mockup) */
+:root {
+  --background: #f6f2f7;
+  --foreground: #1b1b1e;
+  --surface: #f6f2f7;
+  --card: #ffffff;
+  --card-foreground: #1b1b1e;
+  --popover: #ffffff;
+  --popover-foreground: #1b1b1e;
+  --primary: #7c3aed;
+  --primary-foreground: #ffffff;
+  --secondary: #f0edf1;
+  --secondary-foreground: #1b1b1e;
+  --muted: #f0edf1;
+  --muted-foreground: #4a4455;
+  --accent: #eae7eb;
+  --accent-foreground: #1b1b1e;
+  --destructive: #ba1a1a;
+  --border: #ccc3d8;
+  --input: #ccc3d8;
+  --ring: #7c3aed;
+  --glow: #eaddff;
+  --chart-1: #7c3aed;
+  --chart-2: #a078ff;
+  --chart-3: #d2bbff;
+  --chart-4: #5e5c6e;
+  --chart-5: #a15100;
+  --radius: 0.625rem;
+  --sidebar: #fbf8fc;
+  --sidebar-foreground: #1b1b1e;
+  --sidebar-primary: #7c3aed;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eae7eb;
+  --sidebar-accent-foreground: #1b1b1e;
+  --sidebar-border: #ccc3d8;
+  --sidebar-ring: #7c3aed;
+}
+
+/* LivePoll palette (from the dark auth mockup) */
+.dark {
+  --background: #131316;
+  --foreground: #e4e1e6;
+  --surface: #1b1b1e;
+  --card: #1f1f22;
+  --card-foreground: #e4e1e6;
+  --popover: #1f1f22;
+  --popover-foreground: #e4e1e6;
+  --primary: #a078ff;
+  --primary-foreground: #1a0047;
+  --secondary: #2a2a2d;
+  --secondary-foreground: #e4e1e6;
+  --muted: #0e0e11;
+  --muted-foreground: #cbc3d7;
+  --accent: #2a2a2d;
+  --accent-foreground: #e4e1e6;
+  --destructive: #ffb4ab;
+  --border: #353438;
+  --input: #494454;
+  --ring: #d0bcff;
+  --glow: #4f319c;
+  --chart-1: #a078ff;
+  --chart-2: #d0bcff;
+  --chart-3: #4f319c;
+  --chart-4: #cebdff;
+  --chart-5: #ffb3b0;
+  --sidebar: #1b1b1e;
+  --sidebar-foreground: #e4e1e6;
+  --sidebar-primary: #a078ff;
+  --sidebar-primary-foreground: #1a0047;
+  --sidebar-accent: #2a2a2d;
+  --sidebar-accent-foreground: #e4e1e6;
+  --sidebar-border: #353438;
+  --sidebar-ring: #d0bcff;
+}
