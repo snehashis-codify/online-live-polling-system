@@ -4,6 +4,7 @@ import authenticate from "../auth/auth.middleware.js";
 import validate from "../../common/middlewares/validation.middleware.js";
 import { createPollInputSchema } from "./dto/createPoll.dto.js";
 
+import { updatePollInputSchema } from "./dto/updatePoll.dto.js";
 import { activatePollInputSchema } from "./dto/activatePoll.dto.js";
 import {
   authorizeOwnedPolls,
@@ -28,6 +29,14 @@ router.get(
   authorizeOwnedPolls(),
   pollController.getPollDetails,
 );
+router.put(
+  "/update/:pollId",
+  authenticate,
+  validate(pollIdParamSchema, "params"),
+  validate(updatePollInputSchema),
+  authorizeOwnedPolls(),
+  pollController.updatePoll,
+);
 router.patch(
   "/activate/:pollId",
   authenticate,
@@ -43,7 +52,6 @@ router.get(
   authorizePublicPolls,
   pollController.getPublicPollDetails,
 );
-// router.patch("/update/:poll_id");
 // router.delete("/delete/:poll_id");
 
 export default router;

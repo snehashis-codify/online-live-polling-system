@@ -16,6 +16,19 @@ class PollController {
       next(error);
     }
   }
+  async updatePoll(
+    req: Request<{ pollId: string }>,
+    res: Response,
+    next: NextFunction,
+  ) {
+    try {
+      const { pollId } = req.params;
+      const response = await pollService.updatePoll(req.body, pollId);
+      ApiResponse.ok(res, response, "Poll updated successfully");
+    } catch (error) {
+      next(error);
+    }
+  }
   async getAllPolls(req: Request, res: Response, next: NextFunction) {
     try {
       const response = await pollService.getAllPolls((req as any).user);

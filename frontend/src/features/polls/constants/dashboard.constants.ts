@@ -36,7 +36,7 @@ export const pollCardActions: Record<PollStatus, PollCardAction[]> = {
   ],
   draft: [
     { label: "Launch", icon: MdRocketLaunch, primary: true },
-    { label: "Edit" },
+    { label: "Edit", to: "/polls/$pollId/edit" },
     { label: "More" },
   ],
   // Closed polls have no filled button: "View Results" is outlined but stretches

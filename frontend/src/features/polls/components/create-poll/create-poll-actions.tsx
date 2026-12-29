@@ -1,9 +1,10 @@
 import { useFormContext } from "react-hook-form";
 import type { CreatePollForm } from "@/features/polls/schemas/create-poll.schema";
+import type { CreatePollActionsProps } from "@/features/polls/types/create-poll.types";
 import { Button } from "@/shared/components/ui/button";
 
-/** The submit button, shown at the top and bottom of the form. Must be inside the create poll form. */
-export function CreatePollActions() {
+/** The submit button, shown at the top and bottom of the form. Must be inside the poll form. */
+export function CreatePollActions({ submitLabel, submittingLabel }: CreatePollActionsProps) {
   const {
     formState: { isSubmitting },
   } = useFormContext<CreatePollForm>();
@@ -11,12 +12,12 @@ export function CreatePollActions() {
   return (
     <Button
       type="submit"
-      // Each submit creates a poll, so block double clicks
+      // Block double clicks: on the create page each submit creates a poll
       disabled={isSubmitting}
       size="lg"
       className="rounded-lg px-5"
     >
-      {isSubmitting ? "Creating..." : "Create Poll"}
+      {isSubmitting ? submittingLabel : submitLabel}
     </Button>
   );
 }

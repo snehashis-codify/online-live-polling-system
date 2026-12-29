@@ -1,5 +1,5 @@
 import { Controller, useFieldArray, useFormContext, useWatch } from "react-hook-form";
-import { MdAdd, MdErrorOutline } from "react-icons/md";
+import { MdAdd, MdDeleteOutline, MdErrorOutline } from "react-icons/md";
 import { OptionRow } from "@/features/polls/components/create-poll/option-row";
 import {
   MIN_OPTIONS,
@@ -19,7 +19,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-grou
 import { cn } from "@/shared/lib/utils";
 
 /** One question: type toggle, required switch, question text, answer options */
-export function QuestionCard({ index }: QuestionCardProps) {
+export function QuestionCard({ index, onRemove, canRemove }: QuestionCardProps) {
   const {
     control,
     formState: { errors },
@@ -41,7 +41,7 @@ export function QuestionCard({ index }: QuestionCardProps) {
       aria-label={`Question ${number}`}
       className={cn(createPollCardClass, tooFewOptions && "border-destructive/40 dark:border-destructive/70")}
     >
-      {/* Header: number, type toggle, required switch */}
+      {/* Header: number, type toggle, required switch, remove button */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="font-semibold">Question {number}</h2>
@@ -75,20 +75,33 @@ export function QuestionCard({ index }: QuestionCardProps) {
           />
         </div>
 
-        <label className="inline-flex cursor-pointer items-center gap-2.5 select-none">
-          <span className="text-sm font-medium text-muted-foreground">Required</span>
-          <Controller
-            control={control}
-            name={`questions.${index}.isMandatory`}
-            render={({ field }) => (
-              <Switch
-                checked={field.value}
-                onCheckedChange={(checked) => field.onChange(checked)}
-                onBlur={field.onBlur}
-              />
-            )}
-          />
-        </label>
+        <div className="flex items-center gap-3">
+          <label className="inline-flex cursor-pointer items-center gap-2.5 select-none">
+            <span className="text-sm font-medium text-muted-foreground">Required</span>
+            <Controller
+              control={control}
+              name={`questions.${index}.isMandatory`}
+              render={({ field }) => (
+                <Switch
+                  checked={field.value}
+                  onCheckedChange={(checked) => field.onChange(checked)}
+                  onBlur={field.onBlur}
+                />
+              )}
+            />
+          </label>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            onClick={onRemove}
+            disabled={!canRemove}
+            aria-label={`Remove question ${number}`}
+            className="rounded-lg text-muted-foreground hover:bg-accent hover:text-destructive dark:hover:bg-accent"
+          >
+            <MdDeleteOutline className="size-4.5" />
+          </Button>
+        </div>
       </div>
 
       {/* Question text */}

@@ -13,6 +13,10 @@ import type {
   CreatePollInput,
   CreatePollOutput,
 } from "./dto/createPoll.dto.js";
+import type {
+  UpdatePollInput,
+  UpdatePollOutput,
+} from "./dto/updatePoll.dto.js";
 import type { GetPollsOutput } from "./dto/getPolls.dto.js";
 import type { GetPollDetailOutput } from "./dto/getPollDetail.dto.js";
 import { isPollOpen } from "./util/isPollOpen.util.js";
@@ -29,6 +33,59 @@ const displayOrder = [
   asc(optionsTable.position),
   asc(optionsTable.id),
 ];
+
+type Transaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+const getSharedLink = (linkToken: string) =>
+  `${process.env.FRONTEND_BASE_URL}/polls/${linkToken}`;
+
+// Inserts a poll's questions and their options, keeping the payload's order
+const insertQuestions = async (
+  tx: Transaction,
+  pollId: string,
+  questions: CreatePollInput["questions"],
+) => {
+  const questionData = await tx
+    .insert(questionTable)
+    .values(
+      questions.map((q, index) => ({
+        questionTitle: q.questionTitle,
+        questionType: q.questionType,
+        isMandatory: q.isMandatory,
+        pollId,
+        position: index,
+      })),
+    )
+    .returning({
+      questionId: questionTable.id,
+      position: questionTable.position,
+    });
+
+  if (questionData.length !== questions.length) {
+    tx.rollback();
+  }
+
+  // Match inserted rows back to the payload by position rather than by
+  // RETURNING order, which Postgres doesn't formally guarantee
+  const insertedOptionsValues = questionData.flatMap((question) => {
+    const q = questions[question.position]!;
+    return q.options.map((option, index) => ({
+      questionId: question.questionId,
+      optionTitle: option.title,
+      optionValue: option.value,
+      position: index,
+    }));
+  });
+
+  const optionsData = await tx
+    .insert(optionsTable)
+    .values(insertedOptionsValues)
+    .returning({ optionId: optionsTable.id });
+
+  if (optionsData.length !== insertedOptionsValues.length) {
+    tx.rollback();
+  }
+};
 
 class PollService {
   async create(
@@ -48,53 +105,45 @@ class PollService {
         tx.rollback();
       }
 
-      const questionData = await tx
-        .insert(questionTable)
-        .values(
-          questions.map((q, index) => ({
-            questionTitle: q.questionTitle,
-            questionType: q.questionType,
-            isMandatory: q.isMandatory,
-            pollId: pollData!.pollId,
-            position: index,
-          })),
-        )
-        .returning({
-          questionId: questionTable.id,
-          position: questionTable.position,
-        });
-
-      if (questionData.length !== questions.length) {
-        tx.rollback();
-      }
-
-      // Match inserted rows back to the payload by position rather than by
-      // RETURNING order, which Postgres doesn't formally guarantee
-      const insertedOptionsValues = questionData.flatMap((question) => {
-        const q = questions[question.position]!;
-        return q.options.map((option, index) => ({
-          questionId: question.questionId,
-          optionTitle: option.title,
-          optionValue: option.value,
-          position: index,
-        }));
-      });
-
-      const optionsData = await tx
-        .insert(optionsTable)
-        .values(insertedOptionsValues)
-        .returning({ optionId: optionsTable.id });
-
-      if (optionsData.length !== insertedOptionsValues.length) {
-        tx.rollback();
-      }
+      await insertQuestions(tx, pollData!.pollId, questions);
 
       return {
         pollId: pollData!.pollId,
-        sharedLink: `${process.env.FRONTEND_BASE_URL}/polls/${link}`,
+        sharedLink: getSharedLink(link),
       };
     });
     return response;
+  }
+  // Drafts only: replaces title, response mode and all questions. The share link
+  // stays the same, but questions and options get new ids.
+  async updatePoll(
+    reqBody: UpdatePollInput,
+    pollId: string,
+  ): Promise<UpdatePollOutput> {
+    const { title, responseMode, questions } = reqBody;
+    return db.transaction(async (tx) => {
+      // Lock the row so the poll can't be activated halfway through the edit
+      const [poll] = await tx
+        .select({ status: pollTable.status, linkToken: pollTable.linkToken })
+        .from(pollTable)
+        .where(eq(pollTable.id, pollId))
+        .for("update");
+
+      if (!poll) throw ApiError.notFound("Poll not found");
+      if (poll.status !== "draft")
+        throw ApiError.conflict("Only draft polls can be edited");
+
+      await tx
+        .update(pollTable)
+        .set({ title, responseMode })
+        .where(eq(pollTable.id, pollId));
+
+      // Options are deleted with their question (cascade)
+      await tx.delete(questionTable).where(eq(questionTable.pollId, pollId));
+      await insertQuestions(tx, pollId, questions);
+
+      return { pollId, sharedLink: getSharedLink(poll.linkToken) };
+    });
   }
   async getAllPolls(user: any): Promise<GetPollsOutput> {
     const { id } = user;
@@ -218,10 +267,14 @@ class PollService {
       );
     const currentDate = new Date();
     const expDate = new Date(currentDate.getTime() + durationMinutes * 60000);
-    await db
+    // Re-check the status in the update itself: the read above may be stale
+    const activated = await db
       .update(pollTable)
       .set({ status: "active", expTime: expDate })
-      .where(eq(pollTable.id, pollId));
+      .where(and(eq(pollTable.id, pollId), eq(pollTable.status, "draft")))
+      .returning({ id: pollTable.id });
+    if (activated.length === 0)
+      throw ApiError.conflict("Poll is already active");
   }
   async getPublicPollDetails(
     pollDetails: Pick<
