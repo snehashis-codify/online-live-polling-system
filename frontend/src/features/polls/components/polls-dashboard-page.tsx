@@ -1,10 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import { MdBolt, MdLogin } from "react-icons/md";
 import { DashboardToolbar } from "@/features/polls/components/dashboard-toolbar";
 import { DashboardTopBar } from "@/features/polls/components/dashboard-top-bar";
 import { PollCard } from "@/features/polls/components/poll-card";
 import { PollListRow } from "@/features/polls/components/poll-list-row";
+import { PollsMessage } from "@/features/polls/components/polls-message";
 import { StatCard } from "@/features/polls/components/stat-card";
 import {
   dashboardCardClass,
@@ -28,15 +29,6 @@ const sorters: Record<PollSort, (a: DashboardPoll, b: DashboardPoll) => number> 
   responses: (a, b) => (b.responses ?? 0) - (a.responses ?? 0),
   alphabetical: (a, b) => a.title.localeCompare(b.title),
 };
-
-/** Empty / error box in place of the poll list */
-function PollsMessage({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border py-16 text-center text-sm text-muted-foreground">
-      {children}
-    </div>
-  );
-}
 
 export default function PollsDashboardPage() {
   const { polls, isPending, isError, refetch } = usePolls();

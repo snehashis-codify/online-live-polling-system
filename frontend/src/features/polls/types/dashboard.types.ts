@@ -53,6 +53,8 @@ export type PollCardAction = {
   icon?: IconType;
   /** The wide, filled button on the left of the card footer */
   primary?: boolean;
+  /** Page the action opens; without it the button does nothing yet */
+  to?: "/polls/$pollId/edit";
 };
 
 export type NavItem = {
@@ -91,6 +93,7 @@ export type PollMetaProps = {
 };
 
 export type PollActionsProps = {
+  pollId: string;
   status: PollStatus;
   /** "card": full-width footer (grid view); "row": small buttons on the right (list view) */
   layout: "card" | "row";

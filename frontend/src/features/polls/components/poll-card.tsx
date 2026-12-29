@@ -27,7 +27,7 @@ export function PollCard({ poll }: PollCardProps) {
       </div>
 
       <div className="border-t border-border pt-4">
-        <PollActions status={poll.status} layout="card" />
+        <PollActions pollId={poll.id} status={poll.status} layout="card" />
       </div>
     </article>
   );

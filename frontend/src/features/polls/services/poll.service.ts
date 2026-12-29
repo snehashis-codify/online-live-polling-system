@@ -1,6 +1,10 @@
 import api from "@/shared/lib/api-client";
 import type { ApiResponse } from "@/shared/types/api.types";
-import type { CreatePollInput, CreatePollResponse } from "@/features/polls/types/create-poll.types";
+import type {
+  CreatePollInput,
+  CreatePollResponse,
+  PollDetail,
+} from "@/features/polls/types/create-poll.types";
 import type { PollListItem } from "@/features/polls/types/dashboard.types";
 import type { AxiosResponse } from "axios";
 
@@ -14,6 +18,22 @@ export const pollService = {
       AxiosResponse<ApiResponse<CreatePollResponse>>,
       CreatePollInput
     >(`${POLL_PREFIX}/create`, input);
+    return res.data;
+  },
+
+  /** Drafts only: replaces the whole poll, keeping its share link */
+  update: async (pollId: string, input: CreatePollInput) => {
+    const res = await api.put<
+      ApiResponse<CreatePollResponse>,
+      AxiosResponse<ApiResponse<CreatePollResponse>>,
+      CreatePollInput
+    >(`${POLL_PREFIX}/update/${pollId}`, input);
+    return res.data;
+  },
+
+  /** One of the signed-in user's polls, with its questions and options */
+  getById: async (pollId: string) => {
+    const res = await api.get<ApiResponse<PollDetail>>(`${POLL_PREFIX}/get/${pollId}`);
     return res.data;
   },
 

@@ -19,7 +19,7 @@ export function PollListRow({ poll }: PollListRowProps) {
         <PollMeta poll={poll} className="mt-0.5 gap-3 text-xs [&_svg]:size-3.5" />
       </div>
 
-      <PollActions status={poll.status} layout="row" />
+      <PollActions pollId={poll.id} status={poll.status} layout="row" />
     </li>
   );
 }

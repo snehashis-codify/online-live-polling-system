@@ -16,6 +16,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard/index'
 import { Route as GuestLoginIndexRouteImport } from './routes/_guest/login/index'
 import { Route as AuthenticatedPollsNewIndexRouteImport } from './routes/_authenticated/polls/new/index'
+import { Route as AuthenticatedPollsPollIdEditIndexRouteImport } from './routes/_authenticated/polls/$pollId/edit/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +53,12 @@ const AuthenticatedPollsNewIndexRoute =
     path: '/polls/new/',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedPollsPollIdEditIndexRoute =
+  AuthenticatedPollsPollIdEditIndexRouteImport.update({
+    id: '/polls/$pollId/edit/',
+    path: '/polls/$pollId/edit/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/login/': typeof GuestLoginIndexRoute
   '/polls/new/': typeof AuthenticatedPollsNewIndexRoute
+  '/polls/$pollId/edit/': typeof AuthenticatedPollsPollIdEditIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -66,6 +74,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
   '/login': typeof GuestLoginIndexRoute
   '/polls/new': typeof AuthenticatedPollsNewIndexRoute
+  '/polls/$pollId/edit': typeof AuthenticatedPollsPollIdEditIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -76,12 +85,25 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/_guest/login/': typeof GuestLoginIndexRoute
   '/_authenticated/polls/new/': typeof AuthenticatedPollsNewIndexRoute
+  '/_authenticated/polls/$pollId/edit/': typeof AuthenticatedPollsPollIdEditIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about' | '/dashboard/' | '/login/' | '/polls/new/'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/dashboard/'
+    | '/login/'
+    | '/polls/new/'
+    | '/polls/$pollId/edit/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/dashboard' | '/login' | '/polls/new'
+  to:
+    | '/'
+    | '/about'
+    | '/dashboard'
+    | '/login'
+    | '/polls/new'
+    | '/polls/$pollId/edit'
   id:
     | '__root__'
     | '/'
@@ -91,6 +113,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/'
     | '/_guest/login/'
     | '/_authenticated/polls/new/'
+    | '/_authenticated/polls/$pollId/edit/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -151,17 +174,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPollsNewIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/polls/$pollId/edit/': {
+      id: '/_authenticated/polls/$pollId/edit/'
+      path: '/polls/$pollId/edit'
+      fullPath: '/polls/$pollId/edit/'
+      preLoaderRoute: typeof AuthenticatedPollsPollIdEditIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
 interface AuthenticatedRouteChildren {
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
   AuthenticatedPollsNewIndexRoute: typeof AuthenticatedPollsNewIndexRoute
+  AuthenticatedPollsPollIdEditIndexRoute: typeof AuthenticatedPollsPollIdEditIndexRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
   AuthenticatedPollsNewIndexRoute: AuthenticatedPollsNewIndexRoute,
+  AuthenticatedPollsPollIdEditIndexRoute:
+    AuthenticatedPollsPollIdEditIndexRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
