@@ -1,10 +1,22 @@
 import api from "@/shared/lib/api-client";
 import type { ApiResponse } from "@/shared/types/api.types";
+import type { CreatePollInput, CreatePollResponse } from "@/features/polls/types/create-poll.types";
 import type { PollListItem } from "@/features/polls/types/dashboard.types";
+import type { AxiosResponse } from "axios";
 
 const POLL_PREFIX = "/poll";
 
 export const pollService = {
+  /** Creates the poll as a draft; activating it is a separate call */
+  create: async (input: CreatePollInput) => {
+    const res = await api.post<
+      ApiResponse<CreatePollResponse>,
+      AxiosResponse<ApiResponse<CreatePollResponse>>,
+      CreatePollInput
+    >(`${POLL_PREFIX}/create`, input);
+    return res.data;
+  },
+
   /** Polls created by the signed-in user */
   getAll: async () => {
     const res = await api.get<ApiResponse<PollListItem[]>>(`${POLL_PREFIX}/get-all-polls`);

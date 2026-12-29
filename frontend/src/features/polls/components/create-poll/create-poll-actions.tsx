@@ -1,18 +1,22 @@
-import { primaryButtonClass } from "@/features/polls/constants/create-poll.constants";
-import { outlineButtonClass } from "@/features/polls/constants/dashboard-classes";
-import type { CreatePollActionsProps } from "@/features/polls/types/create-poll.types";
-import { cn } from "@/shared/lib/utils";
+import { useFormContext } from "react-hook-form";
+import type { CreatePollForm } from "@/features/polls/schemas/create-poll.schema";
+import { Button } from "@/shared/components/ui/button";
 
-/** "Save as Draft" + the filled submit button. Mockup only: neither saves yet. */
-export function CreatePollActions({ submitLabel }: CreatePollActionsProps) {
+/** The submit button, shown at the top and bottom of the form. Must be inside the create poll form. */
+export function CreatePollActions() {
+  const {
+    formState: { isSubmitting },
+  } = useFormContext<CreatePollForm>();
+
   return (
-    <div className="flex shrink-0 items-center gap-3">
-      <button type="button" className={cn(outlineButtonClass, "bg-secondary px-5 py-2.5 dark:hover:bg-border")}>
-        Save as Draft
-      </button>
-      <button type="button" className={primaryButtonClass}>
-        {submitLabel}
-      </button>
-    </div>
+    <Button
+      type="submit"
+      // Each submit creates a poll, so block double clicks
+      disabled={isSubmitting}
+      size="lg"
+      className="rounded-lg px-5"
+    >
+      {isSubmitting ? "Creating..." : "Create Poll"}
+    </Button>
   );
 }
