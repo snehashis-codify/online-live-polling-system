@@ -1,19 +1,23 @@
+import { useFormContext } from "react-hook-form";
 import {
   accessChoices,
   createPollCardClass,
   createPollInputClass,
 } from "@/features/polls/constants/create-poll.constants";
-import type { PollDetailsCardProps } from "@/features/polls/types/create-poll.types";
+import { useRegisterField } from "@/features/polls/hooks/use-register-field";
+import type { CreatePollForm } from "@/features/polls/schemas/create-poll.schema";
+import { FieldError } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
 import { cn } from "@/shared/lib/utils";
 
 /** Poll title and who can answer it */
-export function PollDetailsCard({
-  title,
-  onTitleChange,
-  responseMode,
-  onResponseModeChange,
-}: PollDetailsCardProps) {
+export function PollDetailsCard() {
+  const {
+    register,
+    formState: { errors },
+  } = useFormContext<CreatePollForm>();
+  const registerField = useRegisterField();
+
   return (
     <section aria-label="Poll details" className={createPollCardClass}>
       <div className="mb-6">
@@ -22,11 +26,13 @@ export function PollDetailsCard({
         </label>
         <Input
           id="poll-title"
-          value={title}
-          onChange={(event) => onTitleChange(event.target.value)}
+          {...registerField("title")}
           placeholder="Enter a clear, descriptive title for your poll..."
+          aria-invalid={!!errors.title}
+          aria-describedby={errors.title ? "poll-title-error" : undefined}
           className={cn(createPollInputClass, "px-3.5 py-2.5 text-base md:text-base")}
         />
+        <FieldError id="poll-title-error" errors={[errors.title]} className="mt-1.5" />
       </div>
 
       <fieldset>
@@ -40,10 +46,8 @@ export function PollDetailsCard({
             >
               <input
                 type="radio"
-                name="response-mode"
+                {...register("responseMode")}
                 value={choice.value}
-                checked={responseMode === choice.value}
-                onChange={() => onResponseModeChange(choice.value)}
                 className="sr-only"
               />
               <span

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Controller, useFieldArray, useFormContext, useWatch } from "react-hook-form";
 import { MdAdd, MdErrorOutline } from "react-icons/md";
 import { OptionRow } from "@/features/polls/components/create-poll/option-row";
 import {
@@ -7,29 +7,34 @@ import {
   createPollInputClass,
   questionTypes,
 } from "@/features/polls/constants/create-poll.constants";
-import {
-  segmentActiveClass,
-  segmentClass,
-  segmentGroupClass,
-} from "@/features/polls/constants/dashboard-classes";
+import { segmentClass, segmentGroupClass } from "@/features/polls/constants/dashboard-classes";
+import { useRegisterField } from "@/features/polls/hooks/use-register-field";
+import type { CreatePollForm } from "@/features/polls/schemas/create-poll.schema";
 import type { QuestionCardProps } from "@/features/polls/types/create-poll.types";
+import { Button } from "@/shared/components/ui/button";
+import { FieldError } from "@/shared/components/ui/field";
 import { Input } from "@/shared/components/ui/input";
 import { Switch } from "@/shared/components/ui/switch";
+import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { cn } from "@/shared/lib/utils";
 
 /** One question: type toggle, required switch, question text, answer options */
-export function QuestionCard({
-  question,
-  number,
-  onChange,
-  onOptionChange,
-  onAddOption,
-  onRemoveOption,
-}: QuestionCardProps) {
-  // Set after "Add option" so only the newly mounted row grabs focus
-  const [focusNewOption, setFocusNewOption] = useState(false);
-  const tooFewOptions = question.options.length < MIN_OPTIONS;
-  const errorId = `${question.id}-options-error`;
+export function QuestionCard({ index }: QuestionCardProps) {
+  const {
+    control,
+    formState: { errors },
+  } = useFormContext<CreatePollForm>();
+  const registerField = useRegisterField();
+  const options = useFieldArray({ control, name: `questions.${index}.options` });
+  const questionType = useWatch({ control, name: `questions.${index}.questionType` });
+
+  const number = index + 1;
+  const titleError = errors.questions?.[index]?.questionTitle;
+  const titleErrorId = `question-${number}-title-error`;
+  // Counted here, not read from `errors`, so the message appears and clears as rows change.
+  // The schema has the same rule and blocks the submit.
+  const tooFewOptions = options.fields.length < MIN_OPTIONS;
+  const optionsErrorId = `question-${number}-options-error`;
 
   return (
     <section
@@ -40,65 +45,86 @@ export function QuestionCard({
       <div className="mb-4 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="font-semibold">Question {number}</h2>
-          <div role="group" aria-label="Question type" className={cn(segmentGroupClass, "rounded-lg")}>
-            {questionTypes.map((type) => {
-              const active = question.type === type.value;
-              return (
-                <button
-                  key={type.value}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => onChange({ type: type.value })}
-                  className={cn(segmentClass, "rounded-md px-3 py-1 text-xs", active && segmentActiveClass)}
-                >
-                  {type.label}
-                </button>
-              );
-            })}
-          </div>
+          <Controller
+            control={control}
+            name={`questions.${index}.questionType`}
+            render={({ field }) => (
+              <ToggleGroup
+                aria-label="Question type"
+                value={[field.value]}
+                // Clicking the selected type gives an empty array; ignore it so one stays selected
+                onValueChange={([type]) => type && field.onChange(type)}
+                spacing={1}
+                className={cn(segmentGroupClass, "rounded-lg")}
+              >
+                {questionTypes.map((type) => (
+                  <ToggleGroupItem
+                    key={type.value}
+                    value={type.value}
+                    className={cn(
+                      segmentClass,
+                      "h-auto rounded-md px-3 py-1 text-xs hover:bg-transparent",
+                      "aria-pressed:border-border aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-xs",
+                    )}
+                  >
+                    {type.label}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+            )}
+          />
         </div>
 
         <label className="inline-flex cursor-pointer items-center gap-2.5 select-none">
           <span className="text-sm font-medium text-muted-foreground">Required</span>
-          <Switch
-            checked={question.required}
-            onCheckedChange={(required) => onChange({ required })}
+          <Controller
+            control={control}
+            name={`questions.${index}.isMandatory`}
+            render={({ field }) => (
+              <Switch
+                checked={field.value}
+                onCheckedChange={(checked) => field.onChange(checked)}
+                onBlur={field.onBlur}
+              />
+            )}
           />
         </label>
       </div>
 
       {/* Question text */}
-      <Input
-        value={question.title}
-        onChange={(event) => onChange({ title: event.target.value })}
-        placeholder="Ask your question..."
-        aria-label={`Question ${number} text`}
-        className={cn(createPollInputClass, "mb-4 px-3.5 py-2.5 text-base md:text-base")}
-      />
+      <div className="mb-4">
+        <Input
+          {...registerField(`questions.${index}.questionTitle`)}
+          placeholder="Ask your question..."
+          aria-label={`Question ${number} text`}
+          aria-invalid={!!titleError}
+          aria-describedby={titleError ? titleErrorId : undefined}
+          className={cn(createPollInputClass, "px-3.5 py-2.5 text-base md:text-base")}
+        />
+        <FieldError id={titleErrorId} errors={[titleError]} className="mt-1.5" />
+      </div>
 
       {/* Answer options */}
       <ul
         className="space-y-2.5"
         aria-label="Answer options"
-        aria-describedby={tooFewOptions ? errorId : undefined}
+        aria-describedby={tooFewOptions ? optionsErrorId : undefined}
       >
-        {question.options.map((option, index) => (
+        {options.fields.map((option, optionIndex) => (
           <OptionRow
             key={option.id}
-            option={option}
-            type={question.type}
-            number={index + 1}
-            onChange={(title) => onOptionChange(option.id, title)}
-            onRemove={() => onRemoveOption(option.id)}
-            canRemove={question.options.length > 1}
-            autoFocus={focusNewOption && index === question.options.length - 1}
+            questionIndex={index}
+            index={optionIndex}
+            type={questionType}
+            onRemove={() => options.remove(optionIndex)}
+            canRemove={options.fields.length > 1}
           />
         ))}
       </ul>
 
       {tooFewOptions && (
         <div
-          id={errorId}
+          id={optionsErrorId}
           role="alert"
           className="mt-3 flex items-center gap-2 rounded-lg border border-destructive/40 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
         >
@@ -107,17 +133,17 @@ export function QuestionCard({
         </div>
       )}
 
-      <button
+      <Button
         type="button"
-        onClick={() => {
-          setFocusNewOption(true);
-          onAddOption();
-        }}
-        className="mt-3 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-primary transition-colors hover:bg-primary/15"
+        variant="ghost"
+        size="sm"
+        // append also focuses the new option's input
+        onClick={() => options.append({ title: "" })}
+        className="mt-3 gap-1.5 rounded-lg px-3 text-primary hover:bg-primary/15 hover:text-primary dark:hover:bg-primary/15"
       >
         <MdAdd aria-hidden="true" className="size-4.5" />
         Add option
-      </button>
+      </Button>
     </section>
   );
 }

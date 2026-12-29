@@ -54,6 +54,7 @@ class PollService {
           questions.map((q, index) => ({
             questionTitle: q.questionTitle,
             questionType: q.questionType,
+            isMandatory: q.isMandatory,
             pollId: pollData!.pollId,
             position: index,
           })),
