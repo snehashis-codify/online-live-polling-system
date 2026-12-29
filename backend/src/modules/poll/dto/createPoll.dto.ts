@@ -12,11 +12,16 @@ const questionSchema = z.object({
   questionType: z.enum(quesTypeEnum.enumValues, {
     error: "Question type must be 'radio' or 'checkbox'",
   }).default("radio"),
+  isMandatory: z.boolean({ error: "isMandatory must be true or false" }).default(false),
   options: z.array(optionSchema).min(2, "Each question must have at least 2 options"),
 });
 
 export const createPollInputSchema = z.object({
-  title: z.string().min(1, "Poll title cannot be empty"),
+  title: z
+    .string()
+    .min(1, "Poll title cannot be empty")
+    // polls.title is varchar(45)
+    .max(45, "Poll title must be at most 45 characters"),
   responseMode: z.enum(responseModeEnum.enumValues, {
     error: "Response mode must be 'anonymous' or 'authenticated'",
   }).default("anonymous"),
