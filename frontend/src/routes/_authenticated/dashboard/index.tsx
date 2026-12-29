@@ -1,12 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMe } from "@/features/auth/hooks/use-me";
+import PollsDashboardPage from "@/features/polls/components/polls-dashboard-page";
 
 export const Route = createFileRoute("/_authenticated/dashboard/")({
-  component: DashboardPage,
+  component: PollsDashboardPage,
 });
-
-function DashboardPage() {
-  const { user } = useMe();
-
-  return <div>Welcome, {user.name}</div>;
-}

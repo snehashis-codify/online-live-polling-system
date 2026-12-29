@@ -9,6 +9,7 @@ export const getPollsOutputSchema = z.array(
       error: "Status must be 'draft', 'active' or 'closed'",
     }),
     expTime: z.date().nullable(),
+    responseCount: z.number().int().nonnegative(),
   }),
 );
 

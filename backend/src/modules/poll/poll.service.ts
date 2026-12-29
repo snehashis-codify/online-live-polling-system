@@ -1,12 +1,14 @@
 import { randomBytes } from "node:crypto";
 import db from "../../common/config/db.js";
 import {
+  answerTable,
   optionsTable,
   pollTable,
   questionTable,
+  responseTable,
 } from "../../common/config/schema.js";
 
-import { asc, eq } from "drizzle-orm";
+import { and, asc, count, eq, exists, sql } from "drizzle-orm";
 import type {
   CreatePollInput,
   CreatePollOutput,
@@ -95,12 +97,31 @@ class PollService {
   }
   async getAllPolls(user: any): Promise<GetPollsOutput> {
     const { id } = user;
+
+    // Correlated subquery: responses for the outer poll that have at least one answer.
+    // Counts response rows, not respondent_id, so anonymous (null respondent) responses are included.
+    const responseCountSq = db
+      .select({ value: count() })
+      .from(responseTable)
+      .where(
+        and(
+          eq(responseTable.pollId, pollTable.id),
+          exists(
+            db
+              .select({ one: sql`1` })
+              .from(answerTable)
+              .where(eq(answerTable.responseId, responseTable.id)),
+          ),
+        ),
+      );
+
     const response = await db
       .select({
         id: pollTable.id,
         title: pollTable.title,
         status: pollTable.status,
         expTime: pollTable.expTime,
+        responseCount: sql<number>`(${responseCountSq})`.mapWith(Number),
       })
       .from(pollTable)
       .where(eq(pollTable.creatorId, id));
