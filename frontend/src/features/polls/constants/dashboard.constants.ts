@@ -35,7 +35,8 @@ export const pollCardActions: Record<PollStatus, PollCardAction[]> = {
     { label: "Share" },
   ],
   draft: [
-    { label: "Launch", icon: MdRocketLaunch, primary: true },
+    // Opens the detail page, where the duration is picked and the poll activated
+    { label: "Launch", icon: MdRocketLaunch, primary: true, to: "/polls/$pollId/details" },
     { label: "Edit", to: "/polls/$pollId/edit" },
     { label: "More" },
   ],

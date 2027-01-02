@@ -54,7 +54,7 @@ export type PollCardAction = {
   /** The wide, filled button on the left of the card footer */
   primary?: boolean;
   /** Page the action opens; without it the button does nothing yet */
-  to?: "/polls/$pollId/edit";
+  to?: "/polls/$pollId/details" | "/polls/$pollId/edit";
 };
 
 export type NavItem = {
@@ -104,8 +104,13 @@ export type PollCodeProps = {
   className?: string;
 };
 
+export type PollTitleProps = {
+  poll: DashboardPoll;
+};
+
 export type PollStatusBadgeProps = {
   status: PollStatus;
+  className?: string;
 };
 
 export type StatCardProps = {

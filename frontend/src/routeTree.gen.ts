@@ -16,6 +16,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedDashboardIndexRouteImport } from './routes/_authenticated/dashboard/index'
 import { Route as GuestLoginIndexRouteImport } from './routes/_guest/login/index'
 import { Route as AuthenticatedPollsNewIndexRouteImport } from './routes/_authenticated/polls/new/index'
+import { Route as AuthenticatedPollsPollIdDetailsIndexRouteImport } from './routes/_authenticated/polls/$pollId/details/index'
 import { Route as AuthenticatedPollsPollIdEditIndexRouteImport } from './routes/_authenticated/polls/$pollId/edit/index'
 
 const IndexRoute = IndexRouteImport.update({
@@ -53,6 +54,12 @@ const AuthenticatedPollsNewIndexRoute =
     path: '/polls/new/',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedPollsPollIdDetailsIndexRoute =
+  AuthenticatedPollsPollIdDetailsIndexRouteImport.update({
+    id: '/polls/$pollId/details/',
+    path: '/polls/$pollId/details/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedPollsPollIdEditIndexRoute =
   AuthenticatedPollsPollIdEditIndexRouteImport.update({
     id: '/polls/$pollId/edit/',
@@ -66,6 +73,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/login/': typeof GuestLoginIndexRoute
   '/polls/new/': typeof AuthenticatedPollsNewIndexRoute
+  '/polls/$pollId/details/': typeof AuthenticatedPollsPollIdDetailsIndexRoute
   '/polls/$pollId/edit/': typeof AuthenticatedPollsPollIdEditIndexRoute
 }
 export interface FileRoutesByTo {
@@ -74,6 +82,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardIndexRoute
   '/login': typeof GuestLoginIndexRoute
   '/polls/new': typeof AuthenticatedPollsNewIndexRoute
+  '/polls/$pollId/details': typeof AuthenticatedPollsPollIdDetailsIndexRoute
   '/polls/$pollId/edit': typeof AuthenticatedPollsPollIdEditIndexRoute
 }
 export interface FileRoutesById {
@@ -85,6 +94,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard/': typeof AuthenticatedDashboardIndexRoute
   '/_guest/login/': typeof GuestLoginIndexRoute
   '/_authenticated/polls/new/': typeof AuthenticatedPollsNewIndexRoute
+  '/_authenticated/polls/$pollId/details/': typeof AuthenticatedPollsPollIdDetailsIndexRoute
   '/_authenticated/polls/$pollId/edit/': typeof AuthenticatedPollsPollIdEditIndexRoute
 }
 export interface FileRouteTypes {
@@ -95,6 +105,7 @@ export interface FileRouteTypes {
     | '/dashboard/'
     | '/login/'
     | '/polls/new/'
+    | '/polls/$pollId/details/'
     | '/polls/$pollId/edit/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -103,6 +114,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/login'
     | '/polls/new'
+    | '/polls/$pollId/details'
     | '/polls/$pollId/edit'
   id:
     | '__root__'
@@ -113,6 +125,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard/'
     | '/_guest/login/'
     | '/_authenticated/polls/new/'
+    | '/_authenticated/polls/$pollId/details/'
     | '/_authenticated/polls/$pollId/edit/'
   fileRoutesById: FileRoutesById
 }
@@ -174,6 +187,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPollsNewIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/polls/$pollId/details/': {
+      id: '/_authenticated/polls/$pollId/details/'
+      path: '/polls/$pollId/details'
+      fullPath: '/polls/$pollId/details/'
+      preLoaderRoute: typeof AuthenticatedPollsPollIdDetailsIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/polls/$pollId/edit/': {
       id: '/_authenticated/polls/$pollId/edit/'
       path: '/polls/$pollId/edit'
@@ -187,12 +207,15 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteChildren {
   AuthenticatedDashboardIndexRoute: typeof AuthenticatedDashboardIndexRoute
   AuthenticatedPollsNewIndexRoute: typeof AuthenticatedPollsNewIndexRoute
+  AuthenticatedPollsPollIdDetailsIndexRoute: typeof AuthenticatedPollsPollIdDetailsIndexRoute
   AuthenticatedPollsPollIdEditIndexRoute: typeof AuthenticatedPollsPollIdEditIndexRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDashboardIndexRoute: AuthenticatedDashboardIndexRoute,
   AuthenticatedPollsNewIndexRoute: AuthenticatedPollsNewIndexRoute,
+  AuthenticatedPollsPollIdDetailsIndexRoute:
+    AuthenticatedPollsPollIdDetailsIndexRoute,
   AuthenticatedPollsPollIdEditIndexRoute:
     AuthenticatedPollsPollIdEditIndexRoute,
 }

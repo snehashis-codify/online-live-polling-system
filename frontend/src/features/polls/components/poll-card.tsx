@@ -2,6 +2,7 @@ import { PollActions } from "@/features/polls/components/poll-actions";
 import { PollCode } from "@/features/polls/components/poll-code";
 import { PollMeta } from "@/features/polls/components/poll-meta";
 import { PollStatusBadge } from "@/features/polls/components/poll-status-badge";
+import { PollTitle } from "@/features/polls/components/poll-title";
 import { dashboardCardClass } from "@/features/polls/constants/dashboard-classes";
 import type { PollCardProps } from "@/features/polls/types/dashboard.types";
 import { cn } from "@/shared/lib/utils";
@@ -21,7 +22,9 @@ export function PollCard({ poll }: PollCardProps) {
           <PollCode code={poll.code} />
         </div>
 
-        <h2 className="text-xl leading-snug font-semibold">{poll.title}</h2>
+        <h2 className="text-xl leading-snug font-semibold">
+          <PollTitle poll={poll} />
+        </h2>
 
         <PollMeta poll={poll} />
       </div>
