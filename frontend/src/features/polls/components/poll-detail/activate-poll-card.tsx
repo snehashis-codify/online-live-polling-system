@@ -5,13 +5,15 @@ import {
   DEFAULT_DURATION_MINUTES,
   durationOptions,
 } from "@/features/polls/constants/poll-detail.constants";
+import { useActivatePoll } from "@/features/polls/hooks/use-activate-poll";
 import type { ActivatePollCardProps } from "@/features/polls/types/poll-detail.types";
 import { Button } from "@/shared/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/shared/components/ui/toggle-group";
 import { cn } from "@/shared/lib/utils";
 
 /** Pick how long the poll stays open, then activate it */
-export function ActivatePollCard({ code }: ActivatePollCardProps) {
+export function ActivatePollCard({ pollId, code }: ActivatePollCardProps) {
+  const { activatePoll, isActivating } = useActivatePoll(pollId);
   const [minutes, setMinutes] = useState(DEFAULT_DURATION_MINUTES);
   const selected = durationOptions.find((option) => option.minutes === minutes);
 
@@ -40,6 +42,7 @@ export function ActivatePollCard({ code }: ActivatePollCardProps) {
         <ToggleGroup
           aria-labelledby="duration-label"
           value={[String(minutes)]}
+          disabled={isActivating}
           // Clicking the selected duration gives an empty array; ignore it so one stays selected
           onValueChange={([value]) => value && setMinutes(Number(value))}
           className="grid w-full grid-cols-2"
@@ -62,20 +65,26 @@ export function ActivatePollCard({ code }: ActivatePollCardProps) {
       </div>
 
       <dl className="space-y-1.5 rounded-lg border border-border bg-background p-3.5 text-sm">
-        <div className="flex justify-between gap-4">
-          <dt className="text-muted-foreground">Room Code</dt>
-          <dd className="font-semibold">{code}</dd>
-        </div>
+        {code && (
+          <div className="flex justify-between gap-4">
+            <dt className="text-muted-foreground">Room Code</dt>
+            <dd className="font-semibold">{code}</dd>
+          </div>
+        )}
         <div className="flex justify-between gap-4">
           <dt className="text-muted-foreground">Selected Duration</dt>
           <dd className="font-semibold">{selected?.label}</dd>
         </div>
       </dl>
 
-      {/* Placeholder until this is connected to PATCH /poll/activate/:pollId */}
-      <Button type="button" className="h-auto w-full gap-2 rounded-lg px-5 py-3 text-base font-semibold">
+      <Button
+        type="button"
+        onClick={() => activatePoll(minutes)}
+        disabled={isActivating}
+        className="h-auto w-full gap-2 rounded-lg px-5 py-3 text-base font-semibold"
+      >
         <MdOutlinePlayArrow aria-hidden="true" className="size-5" />
-        Activate Poll
+        {isActivating ? "Activating..." : "Activate Poll"}
       </Button>
     </section>
   );

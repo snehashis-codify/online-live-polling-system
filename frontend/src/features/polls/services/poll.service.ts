@@ -6,6 +6,7 @@ import type {
   PollDetail,
 } from "@/features/polls/types/create-poll.types";
 import type { PollListItem } from "@/features/polls/types/dashboard.types";
+import type { ActivatePollInput } from "@/features/polls/types/poll-detail.types";
 import type { AxiosResponse } from "axios";
 
 const POLL_PREFIX = "/poll";
@@ -28,6 +29,16 @@ export const pollService = {
       AxiosResponse<ApiResponse<CreatePollResponse>>,
       CreatePollInput
     >(`${POLL_PREFIX}/update/${pollId}`, input);
+    return res.data;
+  },
+
+  /** Drafts only: makes the poll live until the duration runs out */
+  activate: async (pollId: string, input: ActivatePollInput) => {
+    const res = await api.patch<
+      ApiResponse<null>,
+      AxiosResponse<ApiResponse<null>>,
+      ActivatePollInput
+    >(`${POLL_PREFIX}/activate/${pollId}`, input);
     return res.data;
   },
 

@@ -5,7 +5,7 @@ import type { PollDetailHeaderProps } from "@/features/polls/types/poll-detail.t
 import { Button } from "@/shared/components/ui/button";
 
 /** Back link, title with status, summary line, and the Edit / Delete buttons */
-export function PollDetailHeader({ pollId, poll }: PollDetailHeaderProps) {
+export function PollDetailHeader({ poll }: PollDetailHeaderProps) {
   const questionCount = poll.questions.length;
 
   return (
@@ -31,30 +31,40 @@ export function PollDetailHeader({ pollId, poll }: PollDetailHeaderProps) {
             />
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-            <span className="inline-flex items-center gap-1.5">
-              <MdTag aria-hidden="true" className="size-4" />
-              Room code: <strong className="font-semibold text-foreground">{poll.code}</strong>
-            </span>
-            <span aria-hidden="true">•</span>
+            {poll.code && (
+              <>
+                <span className="inline-flex items-center gap-1.5">
+                  <MdTag aria-hidden="true" className="size-4" />
+                  Room code: <strong className="font-semibold text-foreground">{poll.code}</strong>
+                </span>
+                <span aria-hidden="true">•</span>
+              </>
+            )}
             <span>
               {questionCount} {questionCount === 1 ? "question" : "questions"}
             </span>
-            <span aria-hidden="true">•</span>
-            <span>{poll.lastEditedLabel}</span>
+            {poll.lastEditedLabel && (
+              <>
+                <span aria-hidden="true">•</span>
+                <span>{poll.lastEditedLabel}</span>
+              </>
+            )}
           </div>
         </div>
 
         <div className="flex shrink-0 items-center gap-3">
-          <Button
-            variant="outline"
-            size="lg"
-            nativeButton={false}
-            render={<Link to="/polls/$pollId/edit" params={{ pollId }} />}
-            className="gap-2 rounded-lg px-4 dark:bg-surface dark:hover:bg-accent"
-          >
-            <MdOutlineEdit aria-hidden="true" className="size-4.5" />
-            Edit Poll
-          </Button>
+          {poll.status === "draft" && (
+            <Button
+              variant="outline"
+              size="lg"
+              nativeButton={false}
+              render={<Link to="/polls/$pollId/edit" params={{ pollId: poll.id }} />}
+              className="gap-2 rounded-lg px-4 dark:bg-surface dark:hover:bg-accent"
+            >
+              <MdOutlineEdit aria-hidden="true" className="size-4.5" />
+              Edit Poll
+            </Button>
+          )}
           {/* Placeholder until the delete endpoint exists */}
           <Button
             type="button"

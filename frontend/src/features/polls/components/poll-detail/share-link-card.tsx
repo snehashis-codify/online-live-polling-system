@@ -11,7 +11,7 @@ import { Input } from "@/shared/components/ui/input";
 import { cn } from "@/shared/lib/utils";
 
 /** Read-only share link with a copy button */
-export function ShareLinkCard({ link }: ShareLinkCardProps) {
+export function ShareLinkCard({ link, isDraft }: ShareLinkCardProps) {
   const [copied, setCopied] = useState(false);
 
   // Switch the button back to "Copy Link" after a moment
@@ -60,9 +60,11 @@ export function ShareLinkCard({ link }: ShareLinkCardProps) {
           <span aria-live="polite">{copied ? "Copied!" : "Copy Link"}</span>
         </Button>
       </div>
-      <p className="mt-3 text-sm text-muted-foreground dark:text-muted-foreground/70">
-        Share this link once the poll is activated.
-      </p>
+      {isDraft && (
+        <p className="mt-3 text-sm text-muted-foreground dark:text-muted-foreground/70">
+          Share this link once the poll is activated.
+        </p>
+      )}
     </section>
   );
 }
