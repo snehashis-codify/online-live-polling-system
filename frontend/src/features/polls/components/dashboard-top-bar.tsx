@@ -33,7 +33,7 @@ export function DashboardTopBar({ search, onSearchChange }: DashboardTopBarProps
               <MdOutlineEqualizer className="size-5" />
             </div>
             <span className="text-xl font-bold tracking-tight">LivePoll</span>
-            <span className="rounded-full bg-glow px-2 py-0.5 text-xs font-medium text-primary">
+            <span className="rounded-full bg-glow px-2 py-0.5 text-xs font-medium text-primary dark:text-ring">
               PRO
             </span>
           </Link>
@@ -87,7 +87,7 @@ export function DashboardTopBar({ search, onSearchChange }: DashboardTopBarProps
 
           <div className="flex items-center gap-2 border-l border-border pl-2 md:pl-4">
             <Avatar>
-              <AvatarFallback className="bg-glow text-xs font-semibold text-primary">
+              <AvatarFallback className="bg-glow text-xs font-semibold text-primary dark:text-ring">
                 {getInitials(user.name)}
               </AvatarFallback>
             </Avatar>

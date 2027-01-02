@@ -2,6 +2,7 @@ import { PollActions } from "@/features/polls/components/poll-actions";
 import { PollCode } from "@/features/polls/components/poll-code";
 import { PollMeta } from "@/features/polls/components/poll-meta";
 import { PollStatusBadge } from "@/features/polls/components/poll-status-badge";
+import { PollTitle } from "@/features/polls/components/poll-title";
 import type { PollListRowProps } from "@/features/polls/types/dashboard.types";
 
 /** One poll in the list view: badges | title + meta | actions. */
@@ -15,7 +16,9 @@ export function PollListRow({ poll }: PollListRowProps) {
       </div>
 
       <div className="min-w-0 flex-1">
-        <h2 className="truncate text-base font-semibold">{poll.title}</h2>
+        <h2 className="truncate text-base font-semibold">
+          <PollTitle poll={poll} />
+        </h2>
         <PollMeta poll={poll} className="mt-0.5 gap-3 text-xs [&_svg]:size-3.5" />
       </div>
 

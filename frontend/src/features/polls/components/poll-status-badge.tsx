@@ -1,4 +1,5 @@
 import type { PollStatusBadgeProps } from "@/features/polls/types/dashboard.types";
+import { cn } from "@/shared/lib/utils";
 
 /** Pulsing green dot used by "LIVE" badges */
 export function LiveDot() {
@@ -10,15 +11,19 @@ export function LiveDot() {
   );
 }
 
-export function PollStatusBadge({ status }: PollStatusBadgeProps) {
+export function PollStatusBadge({ status, className }: PollStatusBadgeProps) {
   if (status === "active") {
     return (
-      <span className="badge-open">
+      <span className={cn("badge-open", className)}>
         <LiveDot />
         LIVE
       </span>
     );
   }
 
-  return <span className={status === "draft" ? "badge-draft" : "badge-closed"}>{status.toUpperCase()}</span>;
+  return (
+    <span className={cn(status === "draft" ? "badge-draft" : "badge-closed", className)}>
+      {status.toUpperCase()}
+    </span>
+  );
 }
